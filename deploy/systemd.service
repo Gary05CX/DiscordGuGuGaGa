@@ -1,0 +1,32 @@
+[Unit]
+Description=DiscordGuGuGaGa Discord Bot
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Service]
+Type=simple
+User=gugugaga
+Group=gugugaga
+WorkingDirectory=/opt/discordgugugaga/current
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/discordgugugaga/bot.env
+Environment=SPOOL_DIR=/var/lib/discordgugugaga/inbox
+ExecStart=/opt/discordgugugaga/current/bin/discord-bot run
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=35s
+StateDirectory=discordgugugaga
+CacheDirectory=discordgugugaga
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=discordgugugaga
+
+[Install]
+WantedBy=multi-user.target
