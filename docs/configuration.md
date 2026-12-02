@@ -37,4 +37,29 @@ Windows 在設好 UCRT64 GCC 的 shell 執行第一個 build，輸出為 `bin/di
 ./bin/discord-bot commands deploy --scope guild
 ```
 
-預覽會列出七個指令，包括伺服器用的 `/q`。用一般成員執行，確認「充Q幣嗎？」只有執行者看得到。需要全域註冊時用 `--scope global`，也會開放 Bot 私訊中的 `/remember`。可用 `commands list` 核對指令 ID，並用 `commands delete --scope guild --id ID` 預覽刪除。確認 ID 及範圍後才加 `--apply`。
+預覽會列出八個指令（停用 `catchup` 時為七個），包括伺服器用的 `/q`。用一般成員執行，確認「充Q幣嗎？」只有執行者看得到。需要全域註冊時用 `--scope global`，也會開放 Bot 私訊中的 `/remember`。可用 `commands list` 核對指令 ID，並用 `commands delete --scope guild --id ID` 預覽刪除。確認 ID 及範圍後才加 `--apply`。
+
+## 懶人包 `/catchup`
+
+預設啟用，僅限伺服器文字頻道；不需 `/install`。使用者和 Bot 都須有檢視頻道、讀取訊息歷史權限。回覆一律公開且不發送通知。預設由你上次發言之後開始，最多 12 小時；`hours` 可指定時數並忽略上次發言。頻道的歷史起點仍優先。訊息太少時只列出內容，不生成摘要；成人頻道仍須通過輸入／輸出審查。
+
+`config.json` 可加入 `catchup` 物件，省略的欄位沿用下表預設。未知欄位、超出範圍或無效時區會令設定驗證失敗。
+
+| 欄位 | 預設 | 範圍／說明 |
+| --- | --- | --- |
+| `enabled` | `true` | 啟用指令；停用後已有的註冊需由管理者移除 |
+| `maxHours` | 12 | 1–24 |
+| `minMessages` | 5 | 1–50，少於此數只列出最多 5 則 |
+| `maxMessages` | 600 | 50–2000，保留最新訊息 |
+| `pageCap` | 10 | 1–30，每頁最多 100 則，總讀取時限 45 秒 |
+| `singlePassChars` | 20000 | 4000–60000，超過後分塊整理再合併 |
+| `maxChunks` | 4 | 1–8，每塊最多 16000 字元，保留最新塊 |
+| `maxReplyChars` | 1900 | 500–1990 |
+| `includePeerBots` | `true` | 包含 `PEER_BOT_IDS` 設定的同伴 Bot |
+| `persistFetched` | `true` | 透過既有儲存流程回填合資格的訊息，依 ID 去重，遵守歷史起點與 epoch |
+| `cooldownSeconds` | 120 | 0–3600，每位使用者冷卻 |
+| `maxConcurrent` | 2 | 1–8，全 Bot 同時整理上限；每頻道仍限一次 |
+| `maxRunsPerChannelPerHour` | 12 | 1–120 |
+| `timezone` | `Asia/Hong_Kong` | 有效的 IANA 時區 |
+
+摘要採用目前載入的人設作輕微語氣參考。懶人包及成人審查的模型稽核不保存逐字稿、摘要或供應商錯誤正文；只保存模型、用量及數量等中繼資料，費用仍計入 `/usage`。指令結果不保存摘要。`persistFetched` 回填的是原始頻道訊息，與摘要稽核分開；設為 `false` 可關閉這項回填。

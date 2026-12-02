@@ -23,7 +23,7 @@ func TestCatalogContract(t *testing.T) {
 	for _, global := range []bool{false, true} {
 		var defs []map[string]any
 		require(t, decode([]byte(compactJSON(catalog(global))), &defs, false))
-		if len(defs) != 7 {
+		if len(defs) != 8 {
 			t.Fatal(defs)
 		}
 		m := map[string]map[string]any{}
@@ -47,6 +47,14 @@ func TestCatalogContract(t *testing.T) {
 		}
 		if global && compactJSON(m["remember"]["contexts"]) != "[0,1]" {
 			t.Fatal(m["remember"])
+		}
+		if compactJSON(m["catchup"]["name_localizations"]) != `{"zh-TW":"懶人包"}` ||
+			compactJSON(m["catchup"]["description_localizations"]) != `{"zh-TW":"整理你上次發言後頻道的懶人包（最多 12 小時）"}` {
+			t.Fatal(m["catchup"])
+		}
+		options := m["catchup"]["options"].([]any)
+		if len(options) != 1 || options[0].(map[string]any)["name"] != "hours" {
+			t.Fatal(options)
 		}
 		q := m["q"]
 		if q == nil || q["default_member_permissions"] != nil || global && compactJSON(q["contexts"]) != "[0]" {
@@ -131,7 +139,7 @@ func TestCommandDeleteIsScopedAndExplicit(t *testing.T) {
 	target := cliScope{guildID: guildID}
 	var out bytes.Buffer
 	require(t, operateCommands(ctx, f, Credentials{ApplicationID: app.String()}, target, "deploy", "", false, menu, &out))
-	if len(f.deployed) != 7 || len(f.deletions) != 0 {
+	if len(f.deployed) != 8 || len(f.deletions) != 0 {
 		t.Fatal(f.deployed, f.deletions)
 	}
 	require(t, operateCommands(ctx, f, Credentials{}, target, "delete", id, false, menu, &out))
