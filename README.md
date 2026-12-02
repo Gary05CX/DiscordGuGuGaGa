@@ -24,3 +24,12 @@ cp .env.example .env
 在測試伺服器執行 `/q`，以一般成員驗收私密回覆。Discord application 可使用 [圖示](icon.png) 和 [橫幅](banner.png)。
 
 [安裝與設定](docs/configuration.md)涵蓋原始碼建置、發行包、指令及模型設定。[Ubuntu 部署](docs/ubuntu.md)包含 systemd 與資料庫設定。
+
+`/catchup` 的模型稽核僅保存模型與用量等中繼資料，不保存摘要或模型輸入正文。
+
+
+## License
+
+Copyright (C) 2026 Gary05CX
+
+This program is free software under the GNU General Public License v3.0 (SPDX: GPL-3.0-only). See [LICENSE](LICENSE) for the full terms.
